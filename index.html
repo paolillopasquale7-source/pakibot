@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat con GPT</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #f5f5f5;
+        }
+        #chat-container {
+            width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        #chat {
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #fafafa;
+        }
+        #input {
+            width: calc(100% - 60px);
+            padding: 8px;
+        }
+        #invia {
+            width: 50px;
+        }
+        .message { margin: 5px 0; }
+        .user { color: blue; }
+        .bot { color: green; }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <div id="chat"></div>
+        <input id="input" type="text" placeholder="Scrivi qui..."/>
+        <button id="invia">Invia</button>
+    </div>
+
+    <script>
+        const API_KEY = "LA_TUA_API_KEY"; // Inserisci qui la tua API Key di ChatLab
+
+        async function inviaMessaggio(messaggio) {
+            // Chiamata all'API di ChatLab
+            const response = await fetch("https://api.chatlab.com/v1/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: "nome_del_tuo_gpt",
+                    input: messaggio
+                })
+            });
+            const data = await response.json();
+            return data.output_text;
+        }
+
+        document.querySelector("#invia").addEventListener("click", async () => {
+            const input = document.querySelector("#input");
+            const chat = document.querySelector("#chat");
+            if(input.value.trim() === "") return;
+
+            chat.innerHTML += `<div class="message user">Tu: ${input.value}</div>`;
+            
+            const botMsg = await inviaMessaggio(input.value);
+            chat.innerHTML += `<div class="message bot">GPT: ${botMsg}</div>`;
+
+            input.value = "";
+            chat.scrollTop = chat.scrollHeight;
+        });
+    </script>
+</body>
+</html>
